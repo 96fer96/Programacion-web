@@ -10,7 +10,21 @@ require("dotenv").config();
 // express() crea una instancia específica de la aplicación que se puede configurar y ejecutar.
 const app = express();
 
-const port = 3000;
+// Se obtiene el puerto desde las variables de entorno. Si no existe un puerto configurado, se utiliza 3000
+// como valor predeterminado para desarrollo local.
+const port = Number(process.env.PORT || 3000);
+
+// Permite identificar si la aplicación está ejecutándose en un entorno de producción.
+const isProduction = process.env.NODE_ENV === "production";
+
+// En producción, Express se ejecutará detrás del proxy inverso proporcionado por Render. Esta configuración
+// permite reconocer correctamente información de las solicitudes reenviadas por dicho proxy, incluyendo el
+// protocolo HTTPS original.
+if (isProduction) {
+
+    app.set("trust proxy", 1);
+
+}
 
 const router = require("./router/router.js");
 
@@ -85,18 +99,19 @@ const sessionMiddleware =
 
         cookie: {
 
-            httpOnly:
-                true,
+                    // Impide acceder a la cookie mediante JavaScript.
+                    httpOnly: true,
 
-            secure:
-                false,
+                    // En producción, la cookie solo se transmite mediante una conexión HTTPS.
+                    secure: isProduction,
 
-            sameSite:
-                "lax",
+                    // Restringe determinados envíos de cookies en solicitudes iniciadas desde otros sitios.
+                    sameSite: "lax",
 
-            maxAge:
-                1000 * 60 * 60
-        }
+                    // Duración de la cookie: una hora.
+                    maxAge: 1000 * 60 * 60
+
+                }
     });
 
 app.use(
@@ -119,16 +134,35 @@ app.use(
 // Middleware para pasar información al carrito y al usuario logueado a todas las vistas
 app.use(viewDataMiddleware.showCartAndUser);
 
+// Endpoint de verificación del estado del servidor. Permite comprobar que el backend se encuentra
+// disponible y procesando solicitudes HTTP.
+app.get("/api/health", (req, res) => {
+
+    res.status(200).json({
+
+        status: "ok"
+
+    });
+
+});
+
 //asocio la constante con la ruta raiz, esta diciendo: “Para las peticiones que comiencen desde /,
 //utilizá las rutas definidas dentro de router.”
 app.use("/", router);
 
 initDatabase();
 
-const server = app.listen(port, () => {
+// Inicia el servidor HTTP utilizando el puerto configurado para el entorno de ejecución.
+// 0.0.0.0 permite escuchar en todas las interfaces IPv4 disponibles, necesario para el despliegue en plataformas
+// como Render.
+const server = app.listen(port, "0.0.0.0", () => {
 
     console.log(
-        `Servidor funcionando en http://localhost:${port}`
+        `Servidor iniciado en el puerto ${port}`
+    );
+
+    console.log(
+        `Entorno: ${process.env.NODE_ENV || "development"}`
     );
 
 });

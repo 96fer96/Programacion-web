@@ -1,2 +1,60 @@
-.env
+# ==============================
+# Dependencias
+# ==============================
+
 node_modules/
+
+
+# ==============================
+# Variables de entorno y secretos
+# ==============================
+
+.env
+.env.*
+!.env.example
+
+
+# ==============================
+# Archivos generados por el build
+# ==============================
+
+dist/
+build/
+.vite/
+coverage/
+
+
+# ==============================
+# Bases de datos locales
+# ==============================
+
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.db-journal
+
+
+# ==============================
+# Logs
+# ==============================
+
+*.log
+npm-debug.log*
+
+
+# ==============================
+# Configuración local del IDE
+# ==============================
+
+.vscode/
+.idea/
+
+
+# ==============================
+# Archivos del sistema operativo
+# ==============================
+
+.DS_Store
+Thumbs.db
