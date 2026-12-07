@@ -1,26 +1,95 @@
 const productsService = require("../services/products.service");
 
+// ======================================================
+// OBTENER TODOS LOS PRODUCTOS
+// ======================================================
+
 function getAll(req, res) {
-    console.log(
-        req.user
+
+    const { category, query, order } = req.query;
+
+    const products = productsService.list(
+        category,
+        query,
+        order
     );
-    const products = productsService.getAll();
+
     return res.status(200).json({
+
+        success: true,
+
         data: products
+
     });
+
 }
+// ======================================================
+// OBTENER PRODUCTO POR ID
+// ======================================================
 
 function getById(req, res) {
-    const productId = parseInt(req.params.id);
-    const product = productsService.getById(productId);
 
-    if (product) {
-        res.status(200).json({
-            data: product
+    // Se normaliza y valida el identificador recibido mediante los parametros de la ruta.
+
+    const productId = productsService.normalizeId(
+        req.params.id
+    );
+
+    if (productId === null) {
+
+        return res.status(400).json({
+
+            success: false,
+
+            error: {
+
+                code: "INVALID_ID",
+
+                message: "Identificador de producto invalido"
+
+            }
+
         });
-    } else {
-        res.status(404).json({ error: "Producto no encontrado" });
+
     }
+
+
+    // Se consulta el producto mediante el servicio.
+
+    const product = productsService.getProductById(
+        productId
+    );
+
+
+    // Se verifica si existe el producto solicitado.
+
+    if (!product) {
+
+        return res.status(404).json({
+
+            success: false,
+
+            error: {
+
+                code: "PRODUCT_NOT_FOUND",
+
+                message: "Producto no encontrado"
+
+            }
+
+        });
+
+    }
+
+
+    return res.status(200).json({
+
+        success: true,
+
+        data: product
+
+    });
+
 }
 
 //queda pendiente implementar las funciones de create, update y remove

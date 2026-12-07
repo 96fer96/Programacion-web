@@ -16,10 +16,21 @@ const error500Routes = require("./error500.routes");
 
 
 // ======================================================
+// API REST
+// ======================================================
+
+// Se establece un prefijo comun para todas las rutas
+// REST, diferenciandolas de las rutas tradicionales EJS.
+
+router.use("/api", apiRoutes);
+
+
+// ======================================================
 // INICIO
 // ======================================================
 
 router.use(indexRoutes);
+
 
 // ======================================================
 // RUTAS
@@ -35,15 +46,15 @@ router.use(loginRoutes);
 
 router.use(checkoutRoutes);
 
-router.use(apiRoutes);
-
 router.use(logoutRoutes);
 
+
+// ======================================================
+// MANEJO DE ERRORES
+// ======================================================
+
 router.use(error404Routes);
-
 router.use(error500Routes);
-
-
 
 
 module.exports = router;
