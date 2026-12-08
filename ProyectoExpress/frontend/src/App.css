@@ -1,30 +1,325 @@
+/* ======================================================
+   LAYOUT PRINCIPAL
+   ====================================================== */
+
+.app-layout {
+    min-height: 100vh;
+}
+
+.app-body {
+    display: flex;
+    min-height: calc(100vh - 70px);
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* ======================================================
+   HEADER
+   ====================================================== */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 25px;
+    min-height: 70px;
+    padding: 12px 25px;
+
+    background-color: #172334;
+    color: white;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.brand-name {
+    font-size: 21px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+
+/* BOTON DEL MENU LATERAL */
+
+.menu-toggle {
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 26px;
+    padding: 5px;
+}
+
+.menu-toggle:hover {
+    color: #93c5fd;
+}
+
+
+/* BUSCADOR */
+
+.header-search {
+    display: flex;
+    flex: 1;
+    max-width: 550px;
+}
+
+.header-search input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 11px;
+
+    border: none;
+    outline: none;
+
+    border-radius: 6px 0 0 6px;
+}
+
+.header-search button {
+    padding: 10px 18px;
+
+    border: none;
+    border-radius: 0 6px 6px 0;
+
+    background-color: #2563eb;
+    color: white;
+}
+
+.header-search button:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* INDICADORES DEL HEADER */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.status-dot.connected {
+    background-color: #22c55e;
+}
+
+.status-dot.connecting {
+    background-color: #eab308;
+}
+
+.status-dot.disconnected {
+    background-color: #ef4444;
+}
+
+
+/* CARRITO */
+
+.header-cart {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-size: 23px;
+}
+
+.cart-counter {
+    background-color: #2563eb;
+    color: white;
+
+    border-radius: 20px;
+    padding: 4px 8px;
+
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.header-user {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.header-user:hover {
+    color: #93c5fd;
+}
+
+
+/* ======================================================
+   SIDEBAR
+   ====================================================== */
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+
+    position: sticky;
+    top: 70px;
+
+    height: calc(100vh - 70px);
+    overflow-y: auto;
+
+    background-color: #223247;
+    color: white;
+}
+
+.sidebar.closed {
+    display: none;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+    padding: 20px 15px;
+}
+
+.sidebar-title {
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+    margin: 10px 8px;
+}
+
+.sidebar-link,
+.sidebar-dropdown {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    padding: 12px;
+
+    border: none;
+    border-radius: 5px;
+
+    background: transparent;
+    color: #e2e8f0;
+
+    text-align: left;
+    font-size: 14px;
+}
+
+.sidebar-dropdown {
+    justify-content: space-between;
+}
+
+.sidebar-link:hover,
+.sidebar-dropdown:hover {
+    background-color: #34465e;
+}
+
+.sidebar-link.active {
+    background-color: #3b506d;
+    color: white;
+}
+
+
+/* SUBMENU DE CATEGORIAS */
+
+.sidebar-categories {
+    display: flex;
+    flex-direction: column;
+
+    padding-left: 20px;
+}
+
+.category-link {
+    padding: 9px 12px;
+
+    color: #cbd5e1;
+    font-size: 13px;
+
+    border-radius: 4px;
+}
+
+.category-link:hover,
+.category-link.active {
+    background-color: #3b506d;
+    color: white;
+}
+
+.sidebar-error {
+    color: #fca5a5;
+    font-size: 12px;
+}
+
+.sidebar hr {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #475569;
+    margin: 15px 0;
+}
+
+
+/* ======================================================
+   CONTENIDO PRINCIPAL
+   ====================================================== */
+
 main {
-    max-width: 1200px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 30px;
 }
 
-.products-grid {
+main h1 {
+    color: #172334;
+}
 
+
+/* ======================================================
+   CATALOGO DE PRODUCTOS
+   ====================================================== */
+
+.products-grid {
     display: grid;
 
     grid-template-columns:
-        repeat(auto-fill, minmax(240px, 1fr));
+        repeat(auto-fill, minmax(220px, 1fr));
 
     gap: 20px;
-
 }
 
 .product-card {
-
     background-color: white;
 
-    border: 1px solid #ddd;
-
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
 
     padding: 20px;
 
+    transition: box-shadow 0.2s;
+}
+
+.product-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
 }
 
 .product-card h3 {
@@ -32,9 +327,71 @@ main {
 }
 
 .product-card strong {
-
     font-size: 22px;
-
     color: #176b40;
+}
+
+
+/* ======================================================
+   ADAPTACION A PANTALLAS PEQUEÑAS
+   ====================================================== */
+
+@media (max-width: 1000px) {
+
+    .app-header {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .header-search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .sidebar {
+        position: static;
+        height: auto;
+        min-height: calc(100vh - 70px);
+        width: 210px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .app-header {
+        padding: 12px;
+    }
+
+    .brand-name {
+        font-size: 17px;
+    }
+
+    .header-actions {
+        gap: 10px;
+    }
+
+    .connection-status span:last-child {
+        display: none;
+    }
+
+    .app-body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    main {
+        padding: 15px;
+    }
+
+    .products-grid {
+        grid-template-columns:
+            repeat(auto-fill, minmax(150px, 1fr));
+    }
 
 }
