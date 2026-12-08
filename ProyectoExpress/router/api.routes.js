@@ -1,47 +1,45 @@
-const express =
-    require("express");
+const express = require("express");
 
-const router =
-    express.Router();
+const router = express.Router();
 
-const authApiRoutes =
-    require(
-        "./api/auth.api.routes.js"
-    );
 
-const productsApiRoutes =
-    require(
-        "./api/products.api.routes.js"
-    );
+// ROUTERS
 
-// Middlewares especializados en el manejo de errores REST.
+const authApiRoutes = require(
+    "./api/auth.api.routes"
+);
+
+const productsApiRoutes = require(
+    "./api/products.api.routes"
+);
+
+const categoriesApiRoutes = require(
+    "./api/categories.api.routes"
+);
+
+
+// MIDDLEWARES
 
 const {
     apiNotFound,
     apiErrorHandler
 } = require("../middleware/apiError.middleware");
 
-router.use(
-    "/auth",
-    authApiRoutes
-);
 
-router.use(
-    "/products",
-    productsApiRoutes
-);
+// REGISTRO DE ROUTERS
 
-// ======================================================
-// MANEJO DE ERRORES DE LA API REST
-// ======================================================
+router.use("/auth", authApiRoutes);
 
-// Si ninguna ruta anterior procesó la solicitud, se retorna un error 404 mediante JSON.
+router.use("/products", productsApiRoutes);
+
+router.use("/categories", categoriesApiRoutes);
+
+
+// MANEJO DE ERRORES
 
 router.use(apiNotFound);
 
-// Procesamiento centralizado de excepciones producidas dentro de la API REST.
-
 router.use(apiErrorHandler);
 
-module.exports =
-    router;
+
+module.exports = router;

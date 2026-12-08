@@ -1,247 +1,177 @@
-const categoriesService =
-    require(
-        "../services/categories.service.js"
-    );
-
 // ======================================================
-// OBTENER TODAS LAS CATEGORÍAS
+// CONTROLADOR REST DE CATEGORIAS
 // ======================================================
 
-function getAll(
-    req,
-    res
-) {
+const categoriesService = require(
+    "../services/categories.pg.service"
+);
 
-    const categories =
-        categoriesService.getAll();
 
-    return res
-        .status(200)
-        .json({
-            data:
-                categories
-        });
+// VALIDAR IDENTIFICADOR
+
+function validateId(id) {
+
+    const categoryId = categoriesService.normalizeId(id);
+
+    if (categoryId === null) {
+
+        const error = new Error(
+            "Identificador de categoria invalido"
+        );
+
+        error.statusCode = 400;
+
+        throw error;
+
+    }
+
+    return categoryId;
+
 }
 
 
-// ======================================================
-// OBTENER CATEGORÍA POR ID
-// ======================================================
+// VERIFICAR EXISTENCIA
 
-function getById(
-    req,
-    res
-) {
-
-    const categoryId =
-        Number(
-            req.params.id
-        );
-
-    if (
-        Number.isNaN(
-            categoryId
-        )
-    ) {
-
-        return res
-            .status(400)
-            .json({
-                error:
-                    "ID de categoría inválido"
-            });
-    }
-
-
-    const category =
-        categoriesService.getById(
-            categoryId
-        );
-
+function checkExistence(category) {
 
     if (!category) {
 
-        return res
-            .status(404)
-            .json({
-                error:
-                    "Categoría no encontrada"
-            });
+        const error = new Error(
+            "Categoria no encontrada"
+        );
+
+        error.statusCode = 404;
+
+        throw error;
+
     }
 
-
-    return res
-        .status(200)
-        .json({
-            data:
-                category
-        });
 }
 
 
-// ======================================================
-// CREAR CATEGORÍA
-// ======================================================
+// OBTENER TODAS LAS CATEGORIAS
 
-function create(
-    req,
-    res
-) {
+async function getAll(req, res) {
 
-    if (
-        !req.body.name
-    ) {
+    const categories = await categoriesService.getAll();
 
-        return res
-            .status(400)
-            .json({
-                error:
-                    "El nombre de la categoría es obligatorio"
-            });
-    }
+    return res.status(200).json({
 
+        success: true,
 
-    const newCategory =
-        categoriesService.create(
-            req.body
-        );
+        data: categories
 
+    });
 
-    return res
-        .status(201)
-        .json({
-            message:
-                "Categoría creada exitosamente",
-
-            data:
-                newCategory
-        });
 }
 
 
-// ======================================================
-// ACTUALIZAR CATEGORÍA
-// ======================================================
+// OBTENER CATEGORIA POR ID
 
-function update(
-    req,
-    res
-) {
+async function getById(req, res) {
 
-    const categoryId =
-        Number(
-            req.params.id
-        );
+    const categoryId = validateId(req.params.id);
 
+    const category = await categoriesService.getById(
+        categoryId
+    );
 
-    if (
-        Number.isNaN(
-            categoryId
-        )
-    ) {
+    checkExistence(category);
 
-        return res
-            .status(400)
-            .json({
-                error:
-                    "ID de categoría inválido"
-            });
-    }
+    return res.status(200).json({
 
+        success: true,
 
-    const updatedCategory =
-        categoriesService.update(
-            categoryId,
-            req.body
-        );
+        data: category
 
+    });
 
-    if (!updatedCategory) {
-
-        return res
-            .status(404)
-            .json({
-                error:
-                    "Categoría no encontrada"
-            });
-    }
-
-
-    return res
-        .status(200)
-        .json({
-            message:
-                "Categoría actualizada exitosamente",
-
-            data:
-                updatedCategory
-        });
 }
 
 
-// ======================================================
-// ELIMINAR CATEGORÍA
-// ======================================================
+// CREAR CATEGORIA
 
-function remove(
-    req,
-    res
-) {
+async function create(req, res) {
 
-    const categoryId =
-        Number(
-            req.params.id
-        );
+    const category = await categoriesService.create(
+        req.body
+    );
 
+    return res.status(201).json({
 
-    if (
-        Number.isNaN(
-            categoryId
-        )
-    ) {
+        success: true,
 
-        return res
-            .status(400)
-            .json({
-                error:
-                    "ID de categoría inválido"
-            });
-    }
+        message: "Categoria creada exitosamente",
 
+        data: category
 
-    const deletedCategory =
-        categoriesService.remove(
-            categoryId
-        );
+    });
 
-
-    if (!deletedCategory) {
-
-        return res
-            .status(404)
-            .json({
-                error:
-                    "Categoría no encontrada"
-            });
-    }
-
-
-    return res
-        .status(200)
-        .json({
-            message:
-                "Categoría eliminada exitosamente",
-
-            data:
-                deletedCategory
-        });
 }
 
+
+// ACTUALIZAR CATEGORIA
+
+async function update(req, res) {
+
+    const categoryId = validateId(req.params.id);
+
+    const category = await categoriesService.update(
+
+        categoryId,
+
+        req.body
+
+    );
+
+    checkExistence(category);
+
+    return res.status(200).json({
+
+        success: true,
+
+        message: "Categoria actualizada exitosamente",
+
+        data: category
+
+    });
+
+}
+
+
+// ELIMINAR CATEGORIA
+
+async function remove(req, res) {
+
+    const categoryId = validateId(req.params.id);
+
+    const category = await categoriesService.remove(
+        categoryId
+    );
+
+    checkExistence(category);
+
+    return res.status(200).json({
+
+        success: true,
+
+        message: "Categoria eliminada exitosamente",
+
+        data: category
+
+    });
+
+}
+
+
+// EXPORTACIONES
 
 module.exports = {
+
     getAll,
     getById,
     create,
     update,
     remove
+
 };
