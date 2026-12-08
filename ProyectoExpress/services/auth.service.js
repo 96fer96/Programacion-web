@@ -112,9 +112,8 @@ async function login(credentials) {
         process.env.JWT_SECRET,
 
         {
-
+            algorithm: "HS256",
             expiresIn: "15m"
-
         }
 
     );
