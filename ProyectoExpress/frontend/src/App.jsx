@@ -17,6 +17,8 @@ import MainLayout from "./layouts/MainLayout";
 
 import Home from "./pages/Home";
 
+import ProductDetail from "./pages/ProductDetail";
+
 import "./App.css";
 
 
@@ -68,6 +70,12 @@ function App() {
                         element={<Home />}
                     />
 
+                    {/* DETALLE DEL PRODUCTO */}
+
+                    <Route
+                        path="products/:id"
+                        element={<ProductDetail />}
+                    />
 
                     {/* AUTENTICACION */}
 

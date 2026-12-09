@@ -1,10 +1,17 @@
 // ======================================================
-// PAGINA PRINCIPAL DEL ECOMMERCE
+// PAGINA PRINCIPAL Y CATALOGO DEL ECOMMERCE
 // ======================================================
 
 import { useState, useEffect } from "react";
 
+import {
+    useSearchParams,
+    Link
+} from "react-router-dom";
+
 import { getProducts } from "../api/products.api";
+
+import ProductCard from "../components/ProductCard";
 
 
 export default function Home() {
@@ -18,25 +25,66 @@ export default function Home() {
     const [error, setError] = useState(null);
 
 
+    // RECUPERAR PARAMETROS DE LA URL
+
+    const [searchParams, setSearchParams] =
+        useSearchParams();
+
+    const category =
+        searchParams.get("category") || "";
+
+    const query =
+        searchParams.get("q") || "";
+
+    const order =
+        searchParams.get("order") || "";
+
+
     // RECUPERAR PRODUCTOS DESDE EXPRESS
 
     useEffect(() => {
 
+        let active = true;
+
         async function loadProducts() {
+
+            setLoading(true);
+
+            setError(null);
 
             try {
 
-                const data = await getProducts();
+                const data = await getProducts({
 
-                setProducts(data);
+                    category,
+
+                    query,
+
+                    order
+
+                });
+
+                if (active) {
+
+                    setProducts(data);
+
+                }
 
             } catch (error) {
 
-                setError(error.message);
+                if (active) {
+
+                    setError(error.message);
+
+                }
 
             } finally {
 
-                setLoading(false);
+                if (active) {
+
+                    setLoading(false);
+
+                }
 
             }
 
@@ -44,23 +92,36 @@ export default function Home() {
 
         loadProducts();
 
-    }, []);
+        return () => {
+
+            active = false;
+
+        };
+
+    }, [category, query, order]);
 
 
-    // ESTADO DE CARGA
+    // MODIFICAR ORDENAMIENTO
 
-    if (loading) {
+    function handleOrderChange(event) {
 
-        return <p>Cargando productos...</p>;
+        const params = new URLSearchParams(
+            searchParams
+        );
 
-    }
+        const selectedOrder = event.target.value;
 
+        if (selectedOrder) {
 
-    // ESTADO DE ERROR
+            params.set("order", selectedOrder);
 
-    if (error) {
+        } else {
 
-        return <p>Error: {error}</p>;
+            params.delete("order");
+
+        }
+
+        setSearchParams(params);
 
     }
 
@@ -71,40 +132,151 @@ export default function Home() {
 
         <main>
 
-            <h1>ProyectoExpress</h1>
-
-            <h2>Catálogo de productos</h2>
-
-            <p>Productos disponibles: {products.length}</p>
+            <h1>Catálogo de productos</h1>
 
 
-            <section className="products-grid">
+            {/* INFORMACION Y ORDENAMIENTO */}
 
-                {products.map(product => (
+            <div className="catalog-toolbar">
 
-                    <article
-                        className="product-card"
-                        key={product.id}
+                <div>
+
+                    {query && (
+
+                        <p>
+
+                            Resultados para: "{query}"
+
+                        </p>
+
+                    )}
+
+                    {category && !query && (
+
+                        <p>
+
+                            {products[0]?.category ||
+                                "Categoría seleccionada"}
+
+                        </p>
+
+                    )}
+
+                    {!loading && !error && (
+
+                        <p>
+
+                            Productos encontrados:
+                            {" "}{products.length}
+
+                        </p>
+
+                    )}
+
+                </div>
+
+
+                <div className="catalog-filters">
+
+                    {(category || query || order) && (
+
+                        <Link
+                            to="/products"
+                            className="clear-filters"
+                        >
+
+                            Limpiar filtros
+
+                        </Link>
+
+                    )}
+
+
+                    <select
+                        value={order}
+                        onChange={handleOrderChange}
+                        aria-label="Ordenar productos"
                     >
 
-                        <h3>{product.name}</h3>
+                        <option value="">
 
-                        <p>{product.description}</p>
+                            Orden predeterminado
 
-                        <p>Categoría: {product.category}</p>
+                        </option>
 
-                        <strong>
-                            $ {Number(product.price)
-                                .toLocaleString("es-AR")}
-                        </strong>
+                        <option value="price_asc">
 
-                        <p>Stock: {product.stock}</p>
+                            Menor precio
 
-                    </article>
+                        </option>
 
-                ))}
+                        <option value="price_desc">
 
-            </section>
+                            Mayor precio
+
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            {/* ESTADO DE CARGA */}
+
+            {loading && (
+
+                <p>Cargando productos...</p>
+
+            )}
+
+
+            {/* ESTADO DE ERROR */}
+
+            {!loading && error && (
+
+                <p className="error-message">
+
+                    Error: {error}
+
+                </p>
+
+            )}
+
+
+            {/* SIN RESULTADOS */}
+
+            {!loading && !error &&
+                products.length === 0 && (
+
+                    <p>
+
+                        No se encontraron productos.
+
+                    </p>
+
+            )}
+
+
+            {/* LISTADO DE PRODUCTOS */}
+
+            {!loading && !error && (
+
+                <section className="products-grid">
+
+                    {products.map(product => (
+
+                        <ProductCard
+                            key={product.id}
+                            product={product}
+                        />
+
+                    ))}
+
+                </section>
+
+            )}
 
         </main>
 

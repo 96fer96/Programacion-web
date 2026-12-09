@@ -5,13 +5,49 @@
 import { apiRequest } from "./http";
 
 
-// OBTENER TODOS LOS PRODUCTOS
+// OBTENER PRODUCTOS CON FILTROS OPCIONALES
 
-export async function getProducts() {
+export async function getProducts({
 
-    const response = await apiRequest(
-        "/api/products"
-    );
+    category = "",
+
+    query = "",
+
+    order = ""
+
+} = {}) {
+
+    const params = new URLSearchParams();
+
+    if (category) {
+
+        params.set("category", category);
+
+    }
+
+    if (query) {
+
+        params.set("query", query);
+
+    }
+
+    if (order) {
+
+        params.set("order", order);
+
+    }
+
+
+    const queryString = params.toString();
+
+    const endpoint = queryString
+
+        ? `/api/products?${queryString}`
+
+        : "/api/products";
+
+
+    const response = await apiRequest(endpoint);
 
     return response.data;
 
