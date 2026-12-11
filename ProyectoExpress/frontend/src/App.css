@@ -616,3 +616,83 @@ main h1 {
     }
 
 }
+
+/* ======================================================
+   FORMULARIOS DE AUTENTICACION
+   ====================================================== */
+
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 50px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.auth-form h1 {
+    text-align: center;
+    margin-top: 0;
+}
+
+.auth-form label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.auth-form input:focus {
+    outline: 2px solid #2563eb;
+}
+
+.auth-form button {
+    padding: 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+
+.auth-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-form a {
+    color: #2563eb;
+}
+
+.auth-form small {
+    color: #64748b;
+}
+
+.auth-form p {
+    font-size: 14px;
+}
+
+
+/* ======================================================
+   CERRAR SESION
+   ====================================================== */
+
+.logout-button {
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}

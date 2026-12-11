@@ -11,6 +11,8 @@ import {
 
 import { getCategories } from "../api/categories.api";
 
+import { useAuth } from "../context/AuthContext";
+
 
 export default function Sidebar({
 
@@ -36,6 +38,8 @@ export default function Sidebar({
 
     const selectedCategory =
         new URLSearchParams(location.search).get("category");
+
+    const { logout } = useAuth();
 
 
     // RECUPERAR CATEGORIAS DESDE LA API REST
@@ -233,6 +237,18 @@ export default function Sidebar({
                         </NavLink>
 
                     </>
+
+                )}
+
+                {user && (
+
+                    <button
+                        type="button"
+                        className="sidebar-link logout-button"
+                        onClick={logout}
+                    >
+                        Cerrar sesión
+                    </button>
 
                 )}
 

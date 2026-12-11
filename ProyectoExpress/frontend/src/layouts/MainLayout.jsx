@@ -10,6 +10,8 @@ import Header from "../components/Header";
 
 import Sidebar from "../components/Sidebar";
 
+import { useAuth } from "../context/AuthContext";
+
 
 export default function MainLayout() {
 
@@ -18,10 +20,13 @@ export default function MainLayout() {
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
 
-    // ESTADOS INICIALES
-    // Posteriormente se recuperaran desde los Contexts.
+    // RECUPERAR USUARIO DESDE EL CONTEXTO
 
-    const user = null;
+    const { user } = useAuth();
+
+
+    // ESTADOS PROVISIONALES
+    // Se implementaran en las etapas siguientes.
 
     const cartCount = 0;
 
