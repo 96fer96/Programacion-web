@@ -13,6 +13,7 @@ import {
 
 import { AuthProvider } from "./context/AuthContext";
 
+import AdminCategories from "./pages/admin/AdminCategories";
 
 // IMPORTAR LAYOUT
 
@@ -163,13 +164,9 @@ export default function App() {
                                 path="admin/categories"
                                 element={
 
-                                    <ProtectedRoute
-                                        requiredRole="admin"
-                                    >
+                                    <ProtectedRoute requiredRole="admin">
 
-                                        <PendingPage
-                                            title="Gestionar categorías"
-                                        />
+                                        <AdminCategories />
 
                                     </ProtectedRoute>
 

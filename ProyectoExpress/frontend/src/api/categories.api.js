@@ -29,3 +29,65 @@ export async function getCategoryById(id) {
     return response.data;
 
 }
+
+
+// CREAR CATEGORIA
+
+export async function createCategory(category, token) {
+
+    const response = await apiRequest(
+        "/api/categories",
+        {
+            method: "POST",
+
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+
+            body: JSON.stringify(category)
+        }
+    );
+
+    return response.data;
+
+}
+
+
+// ACTUALIZAR CATEGORIA
+
+export async function updateCategory(id, category, token) {
+
+    const response = await apiRequest(
+        `/api/categories/${id}`,
+        {
+            method: "PUT",
+
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+
+            body: JSON.stringify(category)
+        }
+    );
+
+    return response.data;
+
+}
+
+
+// ELIMINAR CATEGORIA
+
+export async function deleteCategory(id, token) {
+
+    return await apiRequest(
+        `/api/categories/${id}`,
+        {
+            method: "DELETE",
+
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+}
