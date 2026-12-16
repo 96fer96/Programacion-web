@@ -2,8 +2,10 @@
 // COMPONENTE REUTILIZABLE PARA MOSTRAR PRODUCTOS
 // ======================================================
 
-import { Link } from "react-router-dom";
-
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -37,6 +39,30 @@ export function getProductImage(image) {
 export default function ProductCard({ product }) {
 
     const imageUrl = getProductImage(product.image);
+    const navigate = useNavigate();
+    const { isAuthenticated } = useAuth();
+    const { addToCart, loading } = useCart();
+    const [feedback, setFeedback] = useState(null);
+
+    async function handleAddToCart() {
+
+        if (!isAuthenticated) {
+            navigate("/login");
+            return;
+        }
+
+        setFeedback(null);
+
+        try {
+            await addToCart(product.id, 1);
+            setFeedback("¡Agregado!");
+            setTimeout(() => setFeedback(null), 1500);
+        } catch (error) {
+            setFeedback(error.message);
+        }
+
+    }
+
 
     return (
 
@@ -131,11 +157,11 @@ export default function ProductCard({ product }) {
                 <button
                     type="button"
                     className="add-cart-button"
-                    disabled
-                    title="Funcionalidad pendiente de integración"
+                    disabled={product.stock <= 0 || loading}
+                    onClick={handleAddToCart}
                 >
 
-                    🛒 Agregar al carrito
+                    {feedback || "🛒 Agregar al carrito"}
 
                 </button>
 

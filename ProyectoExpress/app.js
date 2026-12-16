@@ -216,6 +216,8 @@ const server = app.listen(port, "0.0.0.0", () => {
 // SERVIDOR WEBSOCKET
 // ======================================================
 
-// La variable server será utilizada posteriormente para
-// vincular el nuevo servidor WebSocket autenticado mediante
+// La variable server será utilizada posteriormente para vincular el nuevo servidor WebSocket autenticado mediante
 // JWT e integrado con el carrito persistente PostgreSQL.
+const { createWebSocketServer } = require("./websocket/server.websocket");
+
+createWebSocketServer(server);

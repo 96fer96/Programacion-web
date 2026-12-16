@@ -1,288 +1,79 @@
-const {
-    WebSocketServer
-} = require("ws");
+// ======================================================
+// SERVIDOR WEBSOCKET AUTENTICADO CON JWT
+// ======================================================
 
-const cartsService =
-    require(
-        "../services/carts.service"
-    );
+const { WebSocketServer } = require("ws");
+const jwt = require("jsonwebtoken");
+const websocketService = require("../services/websocket.service");
 
-const websocketService =
-    require(
-        "../services/websocket.service"
-    );
 
-function createWebSocketServer(
-    server,
-    sessionMiddleware
-) {
+function createWebSocketServer(server) {
 
-    const wss =
-        new WebSocketServer({
-            noServer: true
+    const wss = new WebSocketServer({
+        noServer: true
+    });
+
+
+    server.on("upgrade", (request, socket, head) => {
+
+        try {
+
+            const url = new URL(
+                request.url,
+                `http://${request.headers.host}`
+            );
+
+            const token = url.searchParams.get("token");
+
+            if (!token) {
+                socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+                socket.destroy();
+                return;
+            }
+
+            const decoded = jwt.verify(
+                token,
+                process.env.JWT_SECRET,
+                { algorithms: ["HS256"] }
+            );
+
+            request.userId = Number(decoded.sub);
+
+            wss.handleUpgrade(request, socket, head, (ws) => {
+                wss.emit("connection", ws, request);
+            });
+
+        } catch (error) {
+
+            socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+            socket.destroy();
+
+        }
+
+    });
+
+
+    wss.on("connection", (ws, request) => {
+
+        const userId = request.userId;
+
+        websocketService.registerConnection(ws, userId, null);
+
+        console.log(`Cliente conectado al WebSocket - Usuario: ${userId}`);
+
+        ws.on("close", () => {
+
+            websocketService.removeConnection(ws);
+
+            console.log(`Cliente desconectado del WebSocket - Usuario: ${userId}`);
+
         });
 
-
-    server.on(
-        "upgrade",
-        (
-            request,
-            socket,
-            head
-        ) => {
-
-            sessionMiddleware(
-                request,
-                {},
-                () => {
-
-                    if (
-                        !request.session ||
-                        !request.session.userId
-                    ) {
-
-                        socket.write(
-                            "HTTP/1.1 401 Unauthorized\r\n\r\n"
-                        );
-
-                        socket.destroy();
-
-                        return;
-                    }
+    });
 
 
-                    wss.handleUpgrade(
-                        request,
-                        socket,
-                        head,
-                        (ws) => {
-
-                            wss.emit(
-                                "connection",
-                                ws,
-                                request
-                            );
-                        }
-                    );
-                }
-            );
-        }
-    );
-
-    wss.on(
-        "connection",
-        (
-            ws,
-            request
-        ) => {
-            const userId =
-                request.session.userId;
-
-            websocketService.registerConnection(
-                ws, userId, request.sessionID
-            );
-
-            console.log(
-                "Cliente conectado al WebSocket"
-            );
-
-            console.log(
-                "Usuario:",
-                request.session.userId
-            );
-
-            ws.on(
-                "message",
-                (message) => {
-
-                    const data =
-                        JSON.parse(
-                            message.toString()
-                        );
-
-                    // ======================================================
-                    // CAMBIAR CANTIDAD DEL CARRITO
-                    // ======================================================
-
-                    if (
-                        data.type ===
-                        "CART_QUANTITY_CHANGE"
-                    ) {
-
-                        const productId =
-                            Number(
-                                data.payload.productId
-                            );
-
-                        const quantity =
-                            Number(
-                                data.payload.quantity
-                            );
-
-                        const cart =
-                            request.session.cart;
-
-                        if (!cart) {
-                            websocketService.sendToConnection(
-                                ws,
-                                "CART_ERROR",
-                                {
-                                    error:
-                                        "No hay carrito asociado a la sesión."
-                                }
-                            );
-
-                            return;
-                        }
-
-                        const result =
-                            cartsService
-                                .updateQuantity(
-                                    cart,
-                                    productId,
-                                    quantity
-                                );
-
-                        if (!result.success) {
-
-                            websocketService.sendToConnection(
-                                ws,
-                                "CART_ERROR",
-                                {
-                                        error:
-                                            result.error
-                                    }
-                                );
-                            return;
-                        }
-
-                        const cartCount =
-                            cartsService
-                                .getCartCount(
-                                    cart
-                                );
-
-                        request.session.save(
-                            (error) => {
-
-                                if (error) {
-
-                                    console.error(
-                                        "Error guardando sesión:",
-                                        error
-                                    );
-
-                                    return;
-                                }
-
-                                websocketService.sendToUser(
-                                    userId,
-                                    "CART_UPDATED",
-                                    {
-                                        cartCount:
-                                            cartCount
-                                    }
-                                )
-                            }
-                        );
-                    }
-
-                    if (
-                    data.type ===
-                        "ADD_PRODUCT_TO_CART"
-                    ) {
-
-                        const productId =
-                            Number(
-                                data.payload.productId
-                            );
-
-                        const quantity =
-                            Number(
-                                data.payload.quantity
-                            );
-
-                        // Si todavía no existe carrito,
-                        // lo creamos para el usuario de esta sesión.
-                        if (!request.session.cart) {
-
-                            request.session.cart =
-                                cartsService.createCart(
-                                    request.session.userId
-                                );
-                        }
-
-                        const result =
-                            cartsService.addProduct(
-                                request.session.cart,
-                                productId,
-                                quantity
-                            );
-
-                        if (!result.success) {
-
-                            websocketService.sendToConnection(
-                                ws,
-                                "CART_ERROR",
-                                {
-                                        error:
-                                            result.error
-                                });
-                            return;
-                        }
-
-
-                        const cartCount =
-                            cartsService.getCartCount(
-                                request.session.cart
-                            );
-
-                        request.session.save(
-                            (error) => {
-
-                                if (error) {
-
-                                    console.error(
-                                        "Error guardando sesión:",
-                                        error
-                                    );
-
-                                    return;
-                                }
-
-                                websocketService.sendToUser(
-                                    userId,
-                                    "CART_UPDATED",
-                                    {
-                                        cartCount:
-                                            cartCount
-                                    }
-                                );
-                            }
-                        );
-                    }
-                }
-            );
-
-            // ======================================================
-            // CONEXIÓN CERRADA
-            // ======================================================
-
-            ws.on(
-            "close",
-            () => {
-                websocketService.removeConnection(
-                    ws
-                );
-                
-                console.log(
-                    "Cliente desconectado del WebSocket"
-                );
-            }
-        );
-        }
-    )
     return wss;
+
 }
 
 

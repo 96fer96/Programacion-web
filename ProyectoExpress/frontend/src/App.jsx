@@ -39,6 +39,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import "./App.css";
 
+import { CartProvider } from "./context/CartContext";
+
+import Cart from "./pages/Cart";
 
 // ======================================================
 // COMPONENTE PROVISIONAL PARA PAGINAS PENDIENTES
@@ -75,124 +78,123 @@ export default function App() {
 
             <BrowserRouter>
 
-                <Routes>
+                <CartProvider>
 
-                    <Route element={<MainLayout />}>
+                    <Routes>
 
-                        {/* INICIO */}
+                        <Route element={<MainLayout />}>
 
-                        <Route
-                            index
-                            element={<Home />}
-                        />
+                            {/* INICIO */}
 
-
-                        {/* CATALOGO */}
-
-                        <Route
-                            path="products"
-                            element={<Home />}
-                        />
+                            <Route
+                                index
+                                element={<Home />}
+                            />
 
 
-                        {/* DETALLE DEL PRODUCTO */}
+                            {/* CATALOGO */}
 
-                        <Route
-                            path="products/:id"
-                            element={<ProductDetail />}
-                        />
-
-
-                        {/* INICIO DE SESION */}
-
-                        <Route
-                            path="login"
-                            element={<Login />}
-                        />
+                            <Route
+                                path="products"
+                                element={<Home />}
+                            />
 
 
-                        {/* REGISTRO */}
+                            {/* DETALLE DEL PRODUCTO */}
 
-                        <Route
-                            path="register"
-                            element={<Register />}
-                        />
+                            <Route
+                                path="products/:id"
+                                element={<ProductDetail />}
+                            />
 
 
-                        {/* CARRITO - RUTA PROTEGIDA */}
+                            {/* INICIO DE SESION */}
 
-                        <Route
-                            path="cart"
-                            element={
+                            <Route
+                                path="login"
+                                element={<Login />}
+                            />
 
-                                <ProtectedRoute>
+
+                            {/* REGISTRO */}
+
+                            <Route
+                                path="register"
+                                element={<Register />}
+                            />
+
+
+                            {/* CARRITO - RUTA PROTEGIDA */}
+
+                            <Route
+                                path="cart"
+                                element={
+                                
+                                    <ProtectedRoute>
+                                        <Cart />
+                                    </ProtectedRoute>
+                                }
+                            />
+
+
+                            {/* ADMINISTRACION DE PRODUCTOS */}
+
+                            <Route
+                                path="admin/products"
+                                element={
+
+                                    <ProtectedRoute
+                                        requiredRole="admin"
+                                    >
+
+                                        <PendingPage
+                                            title="Gestionar productos"
+                                        />
+
+                                    </ProtectedRoute>
+
+                                }
+                            />
+
+
+                            {/* ADMINISTRACION DE CATEGORIAS */}
+
+                            <Route
+                                path="admin/categories"
+                                element={
+
+                                    <ProtectedRoute
+                                        requiredRole="admin"
+                                    >
+
+                                        <PendingPage
+                                            title="Gestionar categorías"
+                                        />
+
+                                    </ProtectedRoute>
+
+                                }
+                            />
+
+
+                            {/* PAGINA NO ENCONTRADA */}
+
+                            <Route
+                                path="*"
+                                element={
 
                                     <PendingPage
-                                        title="Mi carrito"
+                                        title="Página no encontrada"
                                     />
 
-                                </ProtectedRoute>
+                                }
+                            />
 
-                            }
-                        />
+                        </Route>
 
+                    </Routes>
 
-                        {/* ADMINISTRACION DE PRODUCTOS */}
-
-                        <Route
-                            path="admin/products"
-                            element={
-
-                                <ProtectedRoute
-                                    requiredRole="admin"
-                                >
-
-                                    <PendingPage
-                                        title="Gestionar productos"
-                                    />
-
-                                </ProtectedRoute>
-
-                            }
-                        />
-
-
-                        {/* ADMINISTRACION DE CATEGORIAS */}
-
-                        <Route
-                            path="admin/categories"
-                            element={
-
-                                <ProtectedRoute
-                                    requiredRole="admin"
-                                >
-
-                                    <PendingPage
-                                        title="Gestionar categorías"
-                                    />
-
-                                </ProtectedRoute>
-
-                            }
-                        />
-
-
-                        {/* PAGINA NO ENCONTRADA */}
-
-                        <Route
-                            path="*"
-                            element={
-
-                                <PendingPage
-                                    title="Página no encontrada"
-                                />
-
-                            }
-                        />
-
-                    </Route>
-
-                </Routes>
+                </CartProvider>
 
             </BrowserRouter>
 

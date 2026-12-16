@@ -12,28 +12,17 @@ import Sidebar from "../components/Sidebar";
 
 import { useAuth } from "../context/AuthContext";
 
+import { useCart } from "../context/CartContext";
+
 
 export default function MainLayout() {
 
-    // ESTADO DEL MENU LATERAL
-
     const [sidebarOpen, setSidebarOpen] = useState(true);
-
-
-    // RECUPERAR USUARIO DESDE EL CONTEXTO
 
     const { user } = useAuth();
 
+    const { cartCount, wsStatus } = useCart();
 
-    // ESTADOS PROVISIONALES
-    // Se implementaran en las etapas siguientes.
-
-    const cartCount = 0;
-
-    const wsStatus = "disconnected";
-
-
-    // ABRIR O CERRAR EL MENU LATERAL
 
     function toggleSidebar() {
 

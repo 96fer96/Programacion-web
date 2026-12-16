@@ -17,6 +17,7 @@ const categoriesApiRoutes = require(
     "./api/categories.api.routes"
 );
 
+const cartApiRoutes = require("./api/cart.api.routes");
 
 // MIDDLEWARES
 
@@ -34,6 +35,7 @@ router.use("/products", productsApiRoutes);
 
 router.use("/categories", categoriesApiRoutes);
 
+router.use("/cart", cartApiRoutes);
 
 // MANEJO DE ERRORES
 
