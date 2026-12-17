@@ -55,5 +55,13 @@ router.get(
     authApiController.me
 );
 
+// CERRAR SESION
+
+router.post(
+    "/logout",
+    verifyOrigin,
+    authApiController.logout
+);
+
 module.exports =
     router;
