@@ -5,25 +5,44 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
 
-// ======================================================
-// FUNCION GENERAL PARA SOLICITUDES HTTP
-// ======================================================
-
 export async function apiRequest(endpoint, options = {}) {
+
+    const {
+
+        sameOrigin = false,
+
+        ...fetchOptions
+
+    } = options;
+
+
+    // DETERMINAR DESTINO DE LA PETICION
+
+    const url = sameOrigin
+
+        ? endpoint
+
+        : `${API_URL}${endpoint}`;
+
+
+    // MOSTRAR DESTINO EN CONSOLA PARA DIAGNOSTICO
+
+    console.log("Solicitud HTTP:", url);
+
 
     const response = await fetch(
 
-        `${API_URL}${endpoint}`,
+        url,
 
         {
 
-            ...options,
+            ...fetchOptions,
 
             headers: {
 
                 "Content-Type": "application/json",
 
-                ...options.headers
+                ...fetchOptions.headers
 
             }
 
@@ -32,12 +51,8 @@ export async function apiRequest(endpoint, options = {}) {
     );
 
 
-    // Procesar la respuesta del servidor.
-
     const data = await response.json();
 
-
-    // Verificar si la solicitud fue exitosa.
 
     if (!response.ok) {
 

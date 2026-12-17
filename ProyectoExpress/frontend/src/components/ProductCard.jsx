@@ -151,9 +151,6 @@ export default function ProductCard({ product }) {
 
                 </Link>
 
-
-                {/* CARRITO - SE CONECTARA EN LA ETAPA 10 */}
-
                 <button
                     type="button"
                     className="add-cart-button"

@@ -1,6 +1,9 @@
-
 {
     "rewrites": [
+        {
+            "source": "/api/auth/:path*",
+            "destination": "https://programacion-web-cfpw.onrender.com/api/auth/:path*"
+        },
         {
             "source": "/(.*)",
             "destination": "/index.html"

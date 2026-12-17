@@ -17,8 +17,17 @@ const {
     "../../middleware/verifyToken.middleware.js"
 );
 
+const { verifyOrigin } = require(
+    "../../middleware/verifyOrigin.middleware"
+);
+
+// ======================================================
+// RUTAS DE AUTENTICACION
+// ======================================================
+
 router.post(
     "/login",
+    verifyOrigin,
     authApiController.login
 );
 
@@ -26,7 +35,16 @@ router.post(
 
 router.post(
     "/register",
+    verifyOrigin,
     authApiController.register
+);
+
+// RENOVACION DE REFRESH TOKEN
+
+router.post(
+    "/refresh",
+    verifyOrigin,
+    authApiController.refresh
 );
 
 // INFORMACION DEL USUARIO AUTENTICADO

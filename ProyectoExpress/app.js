@@ -18,6 +18,8 @@ const path = require("path");
 
 const cors = require("cors");
 
+const cookieParser = require("cookie-parser");
+
 
 // ======================================================
 // IMPORTACION DE ROUTERS Y MIDDLEWARES
@@ -161,6 +163,14 @@ app.get("/api/health", (req, res) => {
     });
 
 });
+
+// ======================================================
+// CONFIGURACION DE COOKIES
+// ======================================================
+
+// Permite interpretar las cookies enviadas por el cliente
+
+app.use(cookieParser());
 
 
 // ======================================================

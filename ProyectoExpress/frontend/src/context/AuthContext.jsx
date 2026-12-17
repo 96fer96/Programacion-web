@@ -6,16 +6,21 @@ import {
     createContext,
     useState,
     useEffect,
-    useContext
+    useContext,
+    useRef
 } from "react";
 
 import {
     loginUser,
-    getAuthenticatedUser
+    getAuthenticatedUser,
+    refreshAccessToken,
+    logoutUser
 } from "../api/auth.api";
 
 
+// ======================================================
 // CREAR CONTEXTO
+// ======================================================
 
 const AuthContext = createContext(null);
 
@@ -26,11 +31,94 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
 
-    // ESTADO DE AUTENTICACION
+    // ESTADOS
 
     const [user, setUser] = useState(null);
 
     const [token, setToken] = useState(null);
+
+    const [restoring, setRestoring] = useState(true);
+
+    const [authError, setAuthError] = useState("");
+
+
+    // CONTROL DE OPERACIONES ASINCRONICAS
+
+    const authVersion = useRef(0);
+
+
+    // ==================================================
+    // RESTAURAR AUTENTICACION AL MONTAR EL COMPONENTE
+    // ==================================================
+
+    useEffect(() => {
+
+        let active = true;
+
+        async function restoreAuthentication() {
+
+            try {
+
+                // SOLICITAR NUEVO ACCESS TOKEN
+
+                const accessToken =
+                    await refreshAccessToken();
+
+
+                // RECUPERAR IDENTIDAD DEL USUARIO
+
+                const authenticatedUser =
+                    await getAuthenticatedUser(accessToken);
+
+
+                if (active) {
+
+                    setToken(accessToken);
+
+                    setUser(authenticatedUser);
+
+                }
+
+            } catch (error) {
+
+                if (active) {
+
+                    setToken(null);
+
+                    setUser(null);
+
+                    if (error.status !== 401) {
+
+                        setAuthError(
+                            "No se pudo recuperar la sesión."
+                        );
+
+                    }
+
+                }
+
+            } finally {
+
+                if (active) {
+
+                    setRestoring(false);
+
+                }
+
+            }
+
+        }
+
+        restoreAuthentication();
+
+
+        return () => {
+
+            active = false;
+
+        };
+
+    }, []);
 
 
     // ==================================================
@@ -39,24 +127,27 @@ export function AuthProvider({ children }) {
 
     async function login(credentials) {
 
-        // RECUPERAR TOKEN DESDE EXPRESS
+        const version = ++authVersion.current;
 
-        const accessToken = await loginUser(
-            credentials
-        );
+        setAuthError("");
 
 
-        // RECUPERAR INFORMACION DEL USUARIO
+        const accessToken =
+            await loginUser(credentials);
+
 
         const authenticatedUser =
             await getAuthenticatedUser(accessToken);
 
 
-        // ACTUALIZAR ESTADO GLOBAL
+        if (version === authVersion.current) {
 
-        setToken(accessToken);
+            setToken(accessToken);
 
-        setUser(authenticatedUser);
+            setUser(authenticatedUser);
+
+        }
+
 
         return authenticatedUser;
 
@@ -67,87 +158,217 @@ export function AuthProvider({ children }) {
     // CERRAR SESION
     // ==================================================
 
-    function logout() {
+    async function logout() {
 
-        setToken(null);
+        ++authVersion.current;
 
-        setUser(null);
+        setAuthError("");
 
-    }
+        try {
 
+            // REVOCAR REFRESH TOKEN EN EL BACKEND
 
-    // ==================================================
-    // CONTROLAR EXPIRACION DEL TOKEN
-    // ==================================================
-
-    useEffect(() => {
-
-        if (!token) {
-
-            return;
-
-        }
-
-        // DURACION RESTANTE DEL TOKEN
-
-        const payload = JSON.parse(
-            atob(
-                token.split(".")[1]
-                    .replace(/-/g, "+")
-                    .replace(/_/g, "/")
-            )
-        );
-
-        const remainingTime =
-            payload.exp * 1000 - Date.now();
+            await logoutUser();
 
 
-        // CERRAR SESION CUANDO EXPIRE
-
-        const timeout = setTimeout(() => {
+            // LIMPIAR ESTADO LOCAL
 
             setToken(null);
 
             setUser(null);
 
-        }, Math.max(0, remainingTime));
+        } catch (error) {
+
+            setAuthError(
+                "No se pudo cerrar la sesión en el servidor. Reintente."
+            );
+
+        }
+
+    }
 
 
-        // LIMPIAR TEMPORIZADOR ANTERIOR
+    // ==================================================
+    // RENOVAR ACCESS TOKEN AUTOMATICAMENTE
+    // ==================================================
+
+    useEffect(() => {
+
+        if (!token || !user) {
+
+            return;
+
+        }
+
+        let active = true;
+
+        const version = authVersion.current;
+
+
+        // RECUPERAR PAYLOAD DEL JWT
+
+        const payload = JSON.parse(
+
+            atob(
+
+                token.split(".")[1]
+
+                    .replace(/-/g, "+")
+
+                    .replace(/_/g, "/")
+
+            )
+
+        );
+
+
+        // CALCULAR TIEMPO RESTANTE
+
+        const remainingTime =
+            payload.exp * 1000 - Date.now();
+
+
+        // RENOVAR 30 SEGUNDOS ANTES DE EXPIRAR
+
+        const refreshTime = Math.max(
+
+            0,
+
+            remainingTime - 30000
+
+        );
+
+
+        const timeout = setTimeout(async () => {
+
+            try {
+
+                const newAccessToken =
+                    await refreshAccessToken();
+
+
+                const authenticatedUser =
+                    await getAuthenticatedUser(newAccessToken);
+
+
+                if (
+                    active &&
+                    version === authVersion.current
+                ) {
+
+                    // EVITAR CAMBIOS INVOLUNTARIOS DE CUENTA
+                    // SI OTRA PESTAÑA INICIO SESION CON OTRO USUARIO
+
+                    if (
+                        String(authenticatedUser.id) !==
+                        String(user.id)
+                    ) {
+
+                        setToken(null);
+
+                        setUser(null);
+
+                        setAuthError(
+                            "La identidad de la sesión cambió."
+                        );
+
+                        return;
+
+                    }
+
+                    setToken(newAccessToken);
+
+                    setUser(authenticatedUser);
+
+                }
+
+            } catch (error) {
+
+                if (
+                    active &&
+                    version === authVersion.current
+                ) {
+
+                    setToken(null);
+
+                    setUser(null);
+
+                    if (error.status !== 401) {
+
+                        setAuthError(
+                            "No se pudo renovar la autenticación."
+                        );
+
+                    }
+
+                }
+
+            }
+
+        }, refreshTime);
+
+
+        // LIMPIAR EFECTO ANTERIOR
 
         return () => {
+
+            active = false;
 
             clearTimeout(timeout);
 
         };
 
-    }, [token]);
+    }, [token, user]);
 
 
     // ==================================================
-    // VALORES COMPARTIDOS
+    // VALORES DEL CONTEXTO
     // ==================================================
 
-    const value = {
+    const contextValue = {
 
         user,
 
         token,
 
-        isAuthenticated: Boolean(user && token),
-
         login,
 
-        logout
+        logout,
+
+        restoring,
+
+        isAuthenticated: Boolean(user && token),
+
+        isAdmin: user?.role === "admin"
 
     };
 
 
+    // ==================================================
+    // PROVEER CONTEXTO
+    // ==================================================
+
     return (
 
-        <AuthContext.Provider value={value}>
+        <AuthContext.Provider value={contextValue}>
 
-            {children}
+            {authError && (
+
+                <p role="alert">
+                    {authError}
+                </p>
+
+            )}
+
+            {restoring ? (
+
+                <p>Recuperando sesión...</p>
+
+            ) : (
+
+                children
+
+            )}
 
         </AuthContext.Provider>
 
@@ -157,7 +378,7 @@ export function AuthProvider({ children }) {
 
 
 // ======================================================
-// HOOK PERSONALIZADO DE AUTENTICACION
+// CUSTOM HOOK
 // ======================================================
 
 export function useAuth() {
@@ -167,7 +388,9 @@ export function useAuth() {
     if (!context) {
 
         throw new Error(
+
             "useAuth debe utilizarse dentro de AuthProvider"
+
         );
 
     }
